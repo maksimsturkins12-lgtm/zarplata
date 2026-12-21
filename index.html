@@ -101,6 +101,7 @@ textarea{font-family:inherit;width:100%;height:90px;border:0;background:none;col
 .chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:6px 16px 4px}
 .chips button{background:var(--group);border-radius:10px;min-height:44px;font-size:17px;font-weight:600}
 .chips button.on{background:var(--red);color:#fff}
+.hm{width:100%;text-align:left}.hm .a{display:flex;flex-direction:column;gap:2px}.hm .a span{font-size:14px;color:var(--muted)}.hm .b{text-align:right;display:flex;flex-direction:column;gap:2px}.hm .b b{font-size:18px}.hm .b span{font-size:14px;color:var(--muted)}.chev2{color:#c7c7cc;font-size:22px;margin-left:4px}
 .delrow{color:var(--red);justify-content:center;width:100%}
 </style>
 </head>
@@ -128,6 +129,11 @@ textarea{font-family:inherit;width:100%;height:90px;border:0;background:none;col
   </div>
 </section>
 
+<section class="view page" id="v-hist">
+  <div class="ptitle">История</div>
+  <div id="hist"></div>
+</section>
+
 <section class="view page" id="v-tax">
   <div class="ptitle" id="tTitle">Налоги</div>
   <div class="gh">Заработок</div>
@@ -143,7 +149,7 @@ textarea{font-family:inherit;width:100%;height:90px;border:0;background:none;col
   <div class="group">
     <label class="li"><span>Ставка в час, €</span><input id="rate" type="number" inputmode="decimal" step="0.01" min="0"></label>
   </div>
-  <div class="gf">«Грязными», до налогов.</div>
+  <div class="gf">«Грязными», до налогов. Новая ставка считается с текущего месяца, прошлые месяцы в истории не меняются.</div>
   <div class="gh">Налоги</div>
   <div class="group">
     <div class="li"><span>Налоговая книжка подана</span><span class="sw"><input type="checkbox" id="book"><i></i></span></div>
@@ -165,8 +171,8 @@ textarea{font-family:inherit;width:100%;height:90px;border:0;background:none;col
 </section>
 
 <nav class="tabs">
-  <button id="tToday">Сегодня</button>
-  <button data-v="v-cal" class="on">Календарь</button>
+  <button data-v="v-cal" id="tToday" class="on">Календарь</button>
+  <button data-v="v-hist">История</button>
   <button data-v="v-tax">Налоги</button>
   <button data-v="v-set">Настройки</button>
 </nav>
@@ -222,11 +228,12 @@ function tax(gross) {
   const iin = r2(low * R.iin1 + (base - low) * R.iin2);
   return { eRate, vsaoi, relief, base, iin, net: r2(gross - vsaoi - iin) };
 }
-const dayPay = e => { const h = +e.h || 0; return r2((h + Math.min(+e.x || 0, h)) * (+S.settings.rate || 0)); };
-function month() {
+const rateOf = e => e.r != null ? +e.r : (+S.settings.rate || 0);
+const dayPay = e => { const h = +e.h || 0; return r2((h + Math.min(+e.x || 0, h)) * rateOf(e)); };
+function month(y = Y, m = M) {
   let hours = 0, extra = 0, days = 0, gross = 0;
-  const n = new Date(Y, M + 1, 0).getDate();
-  for (let d = 1; d <= n; d++) { const e = S.days[keyOf(Y, M, d)]; if (e) { hours += +e.h || 0; extra += Math.min(+e.x || 0, +e.h || 0); days++; gross += dayPay(e); } }
+  const n = new Date(y, m + 1, 0).getDate();
+  for (let d = 1; d <= n; d++) { const e = S.days[keyOf(y, m, d)]; if (e) { hours += +e.h || 0; extra += Math.min(+e.x || 0, +e.h || 0); days++; gross += dayPay(e); } }
   gross = r2(gross);
   return { hours, extra, days, gross, n, t: tax(gross) };
 }
@@ -267,7 +274,7 @@ function render() {
   $('tEarn').innerHTML = `
     <div class="li"><span>Отработано</span><span class="v">${num(md.hours)} ч</span></div>
     ${md.extra ? `<div class="li"><span>Из них ×2</span><span class="v">${num(md.extra)} ч</span></div>` : ''}
-    <div class="li"><span>Ставка в час</span><span class="v">${eur(+S.settings.rate || 0)}</span></div>
+    
     <div class="li tot"><span>«Грязными»</span><span class="v">${eur(md.gross)}</span></div>`;
   $('tTax').innerHTML = `
     <div class="li"><span>Соцналог VSAOI ${num(t.eRate * 100)}%</span><span class="v red">− ${eur(t.vsaoi)}</span></div>
@@ -276,6 +283,22 @@ function render() {
     <div class="li"><span>Подоходный налог 25,5%</span><span class="v red">− ${eur(t.iin)}</span></div>
     <div class="li tot"><span>На руки «чистыми»</span><span class="v">${eur(t.net)}</span></div>`;
 }
+
+function renderHist() {
+  const ms = {};
+  Object.keys(S.days).forEach(k => { if (S.days[k] && +S.days[k].h) ms[k.slice(0, 7)] = 1; });
+  const keys = Object.keys(ms).sort().reverse();
+  if (!keys.length) { $('hist').innerHTML = '<div class="gf" style="padding-top:12px">Пока нет записей. Отметьте часы в календаре, и здесь появятся месяцы.</div>'; return; }
+  const byYear = {};
+  keys.forEach(k => { const [y, m] = k.split('-').map(Number); (byYear[y] = byYear[y] || []).push([m - 1, month(y, m - 1)]); });
+  $('hist').innerHTML = Object.keys(byYear).sort().reverse().map(y => {
+    const list = byYear[y];
+    const tn = r2(list.reduce((a, [, d]) => a + d.t.net, 0)), tg = r2(list.reduce((a, [, d]) => a + d.gross, 0));
+    return `<div class="gh">${y}</div><div class="group">` + list.map(([m, d]) => `<button class="li hm" data-y="${y}" data-m="${m}"><span class="a">${MONTHS[m]}<span>${num(d.hours)} ч · ${d.days} дн.</span></span><span style="display:flex;align-items:center"><span class="b"><b>${eur(d.t.net)}</b><span>грязными ${eur(d.gross)}</span></span><span class="chev2">›</span></span></button>`).join('') +
+      `<div class="li tot"><span>Всего за ${y}</span><span class="b" style="text-align:right"><b>${eur(tn)}</b><span class="small" style="font-size:14px;color:var(--muted);font-weight:400;display:block">грязными ${eur(tg)}</span></span></div></div>`;
+  }).join('') + '<div class="gf">Сумма «на руки» считается по каждому месяцу отдельно.</div>';
+}
+$('hist').addEventListener('click', e => { const b = e.target.closest('.hm'); if (!b) return; Y = +b.dataset.y; M = +b.dataset.m; sel = keyOf(Y, M, 1); render(); show('v-cal'); });
 
 // calendar interactions
 $('grid').addEventListener('click', e => {
@@ -295,10 +318,11 @@ $('grid').addEventListener('touchend', e => { if (sx === null) return; const dx 
 function show(v) {
   document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id === v));
   document.querySelectorAll('.tabs [data-v]').forEach(x => x.classList.toggle('on', x.dataset.v === v));
+  if (v === 'v-hist') renderHist();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('.tabs [data-v]').forEach(b => b.addEventListener('click', () => show(b.dataset.v)));
-$('tToday').addEventListener('click', () => { Y = now.getFullYear(); M = now.getMonth(); sel = todayKey; render(); show('v-cal'); });
+$('tToday').addEventListener('click', () => { Y = now.getFullYear(); M = now.getMonth(); sel = todayKey; render(); });
 
 // day sheet
 const CH = [4, 6, 8, 10, 11, 12];
@@ -309,7 +333,7 @@ $('hrs').addEventListener('input', () => { markChips(); preview(); });
 $('xhrs').addEventListener('input', preview);
 function preview() {
   const h = Math.min(24, Math.max(0, parse($('hrs').value))), x = Math.min(h, Math.max(0, parse($('xhrs').value)));
-  $('dMoneyLbl').textContent = h ? `За день «грязными»: ${eur(dayPay({ h, x }))}` : '';
+  const o = S.days[sel]; $('dMoneyLbl').textContent = h ? `За день «грязными»: ${eur(dayPay({ h, x, r: o && o.r != null ? o.r : undefined }))}` : '';
 }
 function openDay(k) {
   const [y, m, d] = k.split('-').map(Number), e = S.days[k];
@@ -326,7 +350,7 @@ $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeDa
 $('dDel').addEventListener('click', () => { delete S.days[sel]; save(); closeDay(); render(); });
 $('dSave').addEventListener('click', () => {
   const h = Math.min(24, Math.max(0, parse($('hrs').value))), x = Math.min(h, Math.max(0, parse($('xhrs').value)));
-  if (h > 0) S.days[sel] = x ? { h, x } : { h }; else delete S.days[sel];
+  if (h > 0) { const o = S.days[sel]; S.days[sel] = Object.assign({ h, r: o && o.r != null ? o.r : (+S.settings.rate || 0) }, x ? { x } : {}); } else delete S.days[sel];
   save(); closeDay(); render();
 });
 
@@ -337,6 +361,7 @@ fill();
 F.forEach(id => $(id).addEventListener('change', () => {
   const el = $(id);
   S.settings[id] = el.type === 'checkbox' ? el.checked : id === 'status' ? el.value : parse(el.value);
+  if (id === 'rate') { const from = keyOf(now.getFullYear(), now.getMonth(), 1); Object.keys(S.days).forEach(k => { if (k >= from) S.days[k].r = S.settings.rate; }); }
   save(); render(); $('setMsg').textContent = 'Сохранено ✓'; setTimeout(() => $('setMsg').textContent = '', 1500);
 }));
 
