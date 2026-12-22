@@ -587,6 +587,7 @@ $('dVac').addEventListener('click', () => { S.days[sel] = { v: 1 }; fresh = sel;
 $('dDel').addEventListener('click', () => { delete S.days[sel]; save(); closeDay(); render(); toast('Запись удалена'); });
 $('dSave').addEventListener('click', () => {
   const h = Math.min(24, Math.max(0, parse($('hrs').value)));
+  if (!h && S.days[sel] && S.days[sel].v) { closeDay(); return; }
   if (h > 0) { const o = S.days[sel]; S.days[sel] = ({ h, a: addOf(o || {}), r: o && o.r != null ? o.r : (+S.settings.rate || 0), hr: o && o.hr != null ? o.hr : (+S.settings.hrate || 0), or: o && o.or != null ? o.or : (+S.settings.otRate || 0) }); fresh = sel; }
   else delete S.days[sel];
   save(); closeDay(); render(); toast(h > 0 ? `Сохранено: ${num(h)} ч` : 'Запись удалена');
