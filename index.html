@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Зарплата">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="app-version" content="8">
+<meta name="app-version" content="9">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
@@ -230,9 +230,14 @@ textarea{font-family:inherit;width:100%;height:80px;border:0;background:none;col
       </div>
     </div>
   </div>
+  <div class="gh">Премия</div>
+  <div class="group">
+    <label class="li"><span>Премия за этот месяц, €</span><input id="bonus" type="number" inputmode="decimal" step="0.01" min="0" placeholder="нет"></label>
+  </div>
+  <div class="gf">Впишите сумму «грязными». Налоги с неё посчитаются вместе с зарплатой.</div>
   <div class="gh">Шаг за шагом</div>
   <div class="group" id="tSteps"></div>
-  <div class="gf">Латвия, 2026: соцналог работника 10,5%, необлагаемый минимум 550 €, подоходный налог 25,5%. Часы в праздничные («красные») дни Латвии и сверхурочные оплачиваются ×2, обычные субботы и воскресенья по обычной ставке. Расчёт примерный, точную сумму покажет расчётный лист.</div>
+  <div class="gf">Латвия, <span id="tYear"></span>: соцналог работника 10,5%, необлагаемый минимум <span id="tNm"></span> €, подоходный налог 25,5%. Часы в праздничные («красные») дни Латвии и сверхурочные оплачиваются ×2, обычные субботы и воскресенья по обычной ставке. Расчёт примерный, точную сумму покажет расчётный лист.</div>
 </section>
 
 <section class="view page" id="v-set">
@@ -255,9 +260,9 @@ textarea{font-family:inherit;width:100%;height:80px;border:0;background:none;col
     <label class="li"><span class="lt"><span class="ico" style="background:#ff9500"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1-4 4-5.5 7-5.5s6 1.5 7 5.5"/></svg></span>Дети (иждивенцы)</span><input id="deps" type="number" inputmode="numeric" min="0" step="1"></label>
     <label class="li"><span class="lt"><span class="ico" style="background:#af52de"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></span>Статус</span><select id="status"><option value="normal">Обычный</option><option value="pension">Пенсионер</option><option value="spec">Пенсия по инвалидности</option></select></label>
     <label class="li"><span class="lt"><span class="ico" style="background:#5ac8fa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></span>Инвалидность</span><select id="dis"><option value="0">Нет</option><option value="154">I–II группа</option><option value="120">III группа</option></select></label>
-    <label class="li"><span class="lt"><span class="ico" style="background:#8e8e93"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5v14"/></svg></span>Необлаг. минимум, €</span><input id="nm" type="number" inputmode="decimal" min="0" step="10"></label>
+    <label class="li"><span class="lt"><span class="ico" style="background:#8e8e93"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5v14"/></svg></span>Необлаг. минимум, €</span><input id="nm" type="number" inputmode="decimal" min="0" step="10" placeholder="авто"></label>
   </div>
-  <div class="gf">Обычно минимум 550 €. Если это вторая работа и книжка подана в другом месте, выключите «Налоговая книжка».</div>
+  <div class="gf">Необлагаемый минимум можно не заполнять: в 2026 году это 550 €, с 2027 года 570 €, приложение подставит само. Если это вторая работа и книжка подана в другом месте, выключите «Налоговая книжка».</div>
   <div class="gh">Резервная копия</div>
   <div class="group">
     <button class="li btnrow press" id="copyBtn">Скопировать все записи</button>
@@ -315,8 +320,8 @@ const keyOf = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
 const parse = v => parseFloat(String(v).replace(',', '.')) || 0;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let S = { settings: { rate: 6, hrate: 0, otAfter: 0, otRate: 0, book: true, deps: 0, status: 'normal', dis: 0, nm: 550 }, days: {} };
-try { const t = localStorage.getItem(KEY); if (t) { const o = JSON.parse(t); S.settings = Object.assign(S.settings, o.settings || {}); S.days = o.days || {}; } } catch (e) {}
+let S = { settings: { rate: 6, hrate: 0, otAfter: 0, otRate: 0, book: true, deps: 0, status: 'normal', dis: 0, nm: null }, days: {}, bonus: {} };
+try { const t = localStorage.getItem(KEY); if (t) { const o = JSON.parse(t); S.settings = Object.assign(S.settings, o.settings || {}); S.days = o.days || {}; S.bonus = o.bonus || {}; } } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
@@ -324,10 +329,15 @@ const now = new Date();
 const todayKey = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
 let Y = now.getFullYear(), M = now.getMonth(), sel = todayKey, fresh = null, curMd = null;
 
-function tax(gross) {
+// VID: fixed monthly non-taxable minimum by year; an empty setting means "auto"
+const NM = { 2025: 510, 2026: 550, 2027: 570 };
+const autoNm = y => NM[Math.min(2027, Math.max(2025, y))];
+const nmOf = y => { const v = S.settings.nm; return v == null || v === '' || +v === 550 ? autoNm(y) : +v; };
+const mKey = (y, m) => `${y}-${pad(m + 1)}`;
+function tax(gross, y) {
   const s = S.settings, eRate = R.vs[s.status] || R.vs.normal;
   const vsaoi = r2(gross * eRate);
-  const relief = s.book ? (+s.nm || 0) + (+s.deps || 0) * R.dep + (+s.dis || 0) : 0;
+  const relief = s.book ? nmOf(y) + (+s.deps || 0) * R.dep + (+s.dis || 0) : 0;
   const base = Math.max(0, r2(gross - vsaoi - relief));
   const low = Math.min(base, R.thr);
   const iin = r2(low * R.iin1 + (base - low) * R.iin2);
@@ -371,8 +381,9 @@ function month(y = Y, m = M, ov) {
     cum += h; hours += h; days++; pay = r2(pay); gross += pay;
     per[k] = { pay, ot: o, x };
   }
-  gross = r2(gross);
-  return { hours, extra, ot, hol, days, gross, n, per, T, t: tax(gross) };
+  const bonus = +S.bonus[mKey(y, m)] || 0;
+  gross = r2(gross + bonus);
+  return { hours, extra, ot, hol, days, bonus, gross, n, per, T, t: tax(gross, y) };
 }
 
 // count-up animation
@@ -441,6 +452,8 @@ function renderDay() {
 function renderTax(md) {
   const t = md.t, G = md.gross || 1, C = 301.6;
   $('tTitle').textContent = `${MONTHS[M]} ${Y}`;
+  $('tYear').textContent = Y; $('tNm').textContent = autoNm(Y);
+  if (document.activeElement !== $('bonus')) $('bonus').value = S.bonus[mKey(Y, M)] || '';
   const a = md.gross ? t.net / G * C : 0, b = md.gross ? t.vsaoi / G * C : 0, c = md.gross ? t.iin / G * C : 0;
   $('dNet').setAttribute('stroke-dasharray', `${a} ${C}`);
   $('dVs').setAttribute('stroke-dasharray', `0 ${a} ${b} ${C}`);
@@ -451,6 +464,7 @@ function renderTax(md) {
     ${md.hol ? `<div class="li"><span>Из них в красные дни</span><span class="v">${num(md.hol)} ч</span></div>` : ''}
     ${md.ot ? `<div class="li"><span>Сверхурочно (после ${num(md.T)} ч)</span><span class="v">${num(md.ot)} ч</span></div>` : ''}
     ${md.extra ? `<div class="li"><span>Из них сверхурочно ×2</span><span class="v">${num(md.extra)} ч</span></div>` : ''}
+    ${md.bonus ? `<div class="li"><span>Премия</span><span class="v">${eur(md.bonus)}</span></div>` : ''}
     <div class="li"><span><b>1.</b> Заработано «грязными»</span><span class="v">${eur(md.gross)}</span></div>
     <div class="li"><span><b>2.</b> Соцналог ${num(t.eRate * 100)}%</span><span class="v red">− ${eur(t.vsaoi)}</span></div>
     <div class="li"><span><b>3.</b> Без налога (минимум, льготы)</span><span class="v">${S.settings.book ? eur(t.relief) : 'нет книжки'}</span></div>
@@ -460,6 +474,7 @@ function renderTax(md) {
 function renderHist() {
   const ms = {};
   Object.keys(S.days).forEach(k => { if (S.days[k] && +S.days[k].h) ms[k.slice(0, 7)] = 1; });
+  Object.keys(S.bonus).forEach(k => { if (+S.bonus[k]) ms[k] = 1; });
   const keys = Object.keys(ms).sort().reverse();
   if (!keys.length) {
     $('hist').innerHTML = `<div class="empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M5 20V12M10 20V6M15 20v-9M20 20V4"/></svg><div>Пока нет записей.<br>Отметьте часы в календаре, и здесь появятся месяцы.</div></div>`;
@@ -549,14 +564,20 @@ $('dSave').addEventListener('click', () => {
 
 // settings
 const F = ['rate', 'hrate', 'otAfter', 'otRate', 'book', 'deps', 'status', 'dis', 'nm'];
-const fill = () => F.forEach(id => { const el = $(id), v = S.settings[id]; if (el.type === 'checkbox') el.checked = !!v; else el.value = (['hrate', 'otAfter', 'otRate'].includes(id) && !+v) ? '' : v; });
+const fill = () => F.forEach(id => { const el = $(id), v = S.settings[id]; if (el.type === 'checkbox') el.checked = !!v; else el.value = (['hrate', 'otAfter', 'otRate'].includes(id) && !+v) || (id === 'nm' && (v == null || +v === 550)) ? '' : v; });
 fill();
 F.forEach(id => $(id).addEventListener('change', () => {
   const el = $(id);
-  S.settings[id] = el.type === 'checkbox' ? el.checked : id === 'status' ? el.value : parse(el.value);
+  S.settings[id] = el.type === 'checkbox' ? el.checked : id === 'status' ? el.value : id === 'nm' && el.value === '' ? null : parse(el.value);
   if (['rate', 'hrate', 'otRate'].includes(id)) { const from = keyOf(now.getFullYear(), now.getMonth(), 1), f = { rate: 'r', hrate: 'hr', otRate: 'or' }[id]; Object.keys(S.days).forEach(k => { if (k >= from) S.days[k][f] = S.settings[id]; }); }
   save(); render(); toast('Сохранено');
 }));
+
+$('bonus').addEventListener('change', () => {
+  const v = Math.max(0, parse($('bonus').value)), k = mKey(Y, M);
+  if (v) S.bonus[k] = v; else delete S.bonus[k];
+  save(); render(); toast(v ? 'Премия сохранена' : 'Премия убрана');
+});
 
 // backup
 $('copyBtn').addEventListener('click', async () => {
@@ -568,7 +589,7 @@ $('restoreBtn').addEventListener('click', () => {
   try {
     const o = JSON.parse($('backup').value.trim());
     if (!o || typeof o.days !== 'object') throw 0;
-    S.settings = Object.assign(S.settings, o.settings || {}); S.days = Object.assign(S.days, o.days);
+    S.settings = Object.assign(S.settings, o.settings || {}); S.days = Object.assign(S.days, o.days); S.bonus = Object.assign(S.bonus, o.bonus || {});
     save(); fill(); render(); toast('Записи восстановлены');
   } catch (e) { toast('Это не похоже на копию'); }
 });
