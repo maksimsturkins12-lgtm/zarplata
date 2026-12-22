@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Зарплата">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="app-version" content="9">
+<meta name="app-version" content="10">
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="manifest" href="manifest.json">
@@ -107,7 +107,7 @@ button{font:inherit;border:0;background:none;color:inherit;padding:0;cursor:poin
 .group{margin:0 16px;background:var(--group);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
 .li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:17px}
 .li:last-child{border-bottom:0}
-.li .v{color:var(--muted);white-space:nowrap}
+.li .v{color:var(--muted);white-space:nowrap;flex:none}
 .li .v.red{color:var(--red)}
 .li.tot{font-weight:700}
 .li.tot .v{color:var(--ink);font-weight:800;font-size:19px}
@@ -230,14 +230,16 @@ textarea{font-family:inherit;width:100%;height:80px;border:0;background:none;col
       </div>
     </div>
   </div>
-  <div class="gh">Премия</div>
+  <div class="gh">Из расчётного листа за этот месяц</div>
   <div class="group">
-    <label class="li"><span>Премия за этот месяц, €</span><input id="bonus" type="number" inputmode="decimal" step="0.01" min="0" placeholder="нет"></label>
+    <label class="li"><span>KPI, премия, €</span><input id="bonus" type="number" inputmode="decimal" step="0.01" min="0" placeholder="нет"></label>
+    <label class="li"><span>Яйца от фирмы, €</span><input id="eggGift" type="number" inputmode="decimal" step="0.01" min="0" placeholder="нет"></label>
+    <label class="li"><span>Купленные яйца, €</span><input id="eggBuy" type="number" inputmode="decimal" step="0.01" min="0" placeholder="нет"></label>
   </div>
-  <div class="gf">Впишите сумму «грязными». Налоги с неё посчитаются вместе с зарплатой.</div>
+  <div class="gf">KPI: строка «KPI piemaksa». Яйца от фирмы: «Labums_olas», с них берут налог, но деньгами их не платят. Купленные яйца: «Pirktas olas», их вычитают после налогов.</div>
   <div class="gh">Шаг за шагом</div>
   <div class="group" id="tSteps"></div>
-  <div class="gf">Латвия, <span id="tYear"></span>: соцналог работника 10,5%, необлагаемый минимум <span id="tNm"></span> €, подоходный налог 25,5%. Часы в праздничные («красные») дни Латвии и сверхурочные оплачиваются ×2, обычные субботы и воскресенья по обычной ставке. Расчёт примерный, точную сумму покажет расчётный лист.</div>
+  <div class="gf">Латвия, <span id="tYear"></span>: соцналог работника 10,5%, необлагаемый минимум <span id="tNm"></span> €, подоходный налог 25,5%. Расчёт примерный, точную сумму покажет расчётный лист.</div>
 </section>
 
 <section class="view page" id="v-set">
@@ -245,15 +247,19 @@ textarea{font-family:inherit;width:100%;height:80px;border:0;background:none;col
   <div class="gh">Оплата</div>
   <div class="group">
     <label class="li"><span class="lt"><span class="ico" style="background:#34c759"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M17 6.5A6.5 6.5 0 1 0 17 17.5M4 10.5h9M4 13.5h9"/></svg></span>Ставка в час, €</span><input id="rate" type="number" inputmode="decimal" step="0.01" min="0"></label>
-    <label class="li"><span class="lt"><span class="ico" style="background:#ff3b30"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>В красные дни, € в час</span><input id="hrate" type="number" inputmode="decimal" step="0.01" min="0" placeholder="авто ×2"></label>
+    <label class="li"><span class="lt"><span class="ico" style="background:#30b0c7"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>Доплата к часу, €</span><input id="add" type="number" inputmode="decimal" step="0.01" min="0" placeholder="нет"></label>
+    <label class="li"><span class="lt"><span class="ico" style="background:#ff3b30"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span>В красные дни, € в час</span><input id="hrate" type="number" inputmode="decimal" step="0.01" min="0" placeholder="авто"></label>
   </div>
-    <div class="gf">«Грязными», до налогов. Ставку в красные (праздничные) дни можно не заполнять: тогда она считается как обычная ×2. Новая ставка считается с текущего месяца, прошлые месяцы не меняются.</div>
+  <div class="gf">Всё «грязными», до налогов. Ставка: «Stundu samaksa pamatdaļa», доплата: «piemaksas daļa», обе суммы делят на часы. Поле «В красные дни» можно не заполнять: тогда к обычной оплате часа добавится ещё одна ставка.</div>
   <div class="gh">Сверхурочные</div>
   <div class="group">
-    <label class="li"><span class="lt"><span class="ico" style="background:#ff9500"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></span>После скольких часов в месяц</span><input id="otAfter" type="number" inputmode="decimal" step="1" min="0" placeholder="нет"></label>
-    <label class="li"><span class="lt"><span class="ico" style="background:#ff9500"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>Сверхурочный час, €</span><input id="otRate" type="number" inputmode="decimal" step="0.01" min="0" placeholder="авто ×2"></label>
+    <label class="li"><span class="lt"><span class="ico" style="background:#ff9500"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg></span>После скольких часов в месяц</span><input id="otAfter" type="number" inputmode="decimal" step="1" min="0" placeholder="авто"></label>
+    <label class="li"><span class="lt"><span class="ico" style="background:#ff9500"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></span>Сверхурочный час, €</span><input id="otRate" type="number" inputmode="decimal" step="0.01" min="0" placeholder="авто"></label>
   </div>
-  <div class="gf">Например: после 160 ч в месяц каждый следующий час оплачивается по ставке сверхурочного. Если ставку не заполнить, она считается как обычная ×2. Часы в красные дни идут в общий счёт часов, но оплачиваются по праздничной ставке.</div>
+  <div class="gf">Можно не заполнять. Тогда приложение само берёт норму часов месяца (в этом месяце <span id="normNow"></span> ч), а за каждый час сверх нормы добавляет ещё одну ставку.</div>
+  <div class="gh">Прошлые месяцы</div>
+  <div class="group"><button class="li btnrow press" id="recalc">Пересчитать по этим ставкам</button></div>
+  <div class="gf">Новые ставки действуют с текущего месяца. Кнопка применит их и ко всем прошлым записям.</div>
   <div class="gh">Налоги</div>
   <div class="group">
     <div class="li"><span class="lt"><span class="ico" style="background:#007aff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></span>Налоговая книжка</span><span class="sw"><input type="checkbox" id="book"><i></i></span></div>
@@ -291,10 +297,6 @@ textarea{font-family:inherit;width:100%;height:80px;border:0;background:none;col
     </div>
     <div class="chips" id="chips"></div>
     <div class="holb" id="sHol" style="margin-top:12px"></div>
-    <div id="xWrap"><div class="gh">Сверхурочно (оплата ×2)</div>
-    <div class="group">
-      <label class="li"><span>Из них часов</span><input id="xhrs" type="number" inputmode="decimal" step="0.5" min="0" max="24" placeholder="0"></label>
-    </div></div>
     <div class="money" id="dMoney"></div>
     <div class="group" id="dDelGroup" style="margin-top:16px">
       <button class="li delrow press" id="dDel">Удалить запись</button>
@@ -320,11 +322,12 @@ const keyOf = (y, m, d) => `${y}-${pad(m + 1)}-${pad(d)}`;
 const parse = v => parseFloat(String(v).replace(',', '.')) || 0;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let S = { settings: { rate: 6, hrate: 0, otAfter: 0, otRate: 0, book: true, deps: 0, status: 'normal', dis: 0, nm: null }, days: {}, bonus: {} };
-try { const t = localStorage.getItem(KEY); if (t) { const o = JSON.parse(t); S.settings = Object.assign(S.settings, o.settings || {}); S.days = o.days || {}; S.bonus = o.bonus || {}; } } catch (e) {}
+let S = { settings: { rate: 6, add: 0, hrate: 0, otAfter: 0, otRate: 0, book: true, deps: 0, status: 'normal', dis: 0, nm: null }, days: {}, bonus: {}, eggGift: {}, eggBuy: {} };
+try { const t = localStorage.getItem(KEY); if (t) { const o = JSON.parse(t); S.settings = Object.assign(S.settings, o.settings || {}); S.days = o.days || {}; ['bonus', 'eggGift', 'eggBuy'].forEach(f => S[f] = o[f] || {}); } } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {}
 
+const EXTRA = ['bonus', 'eggGift', 'eggBuy'];
 const now = new Date();
 const todayKey = keyOf(now.getFullYear(), now.getMonth(), now.getDate());
 let Y = now.getFullYear(), M = now.getMonth(), sel = todayKey, fresh = null, curMd = null;
@@ -344,7 +347,10 @@ function tax(gross, y) {
   return { eRate, vsaoi, relief, base, iin, net: r2(gross - vsaoi - iin) };
 }
 const rateOf = e => e.r != null ? +e.r : (+S.settings.rate || 0);
-const hrateOf = e => { const v = e.hr != null ? +e.hr : (+S.settings.hrate || 0); return v > 0 ? v : rateOf(e) * 2; };
+// hourly supplement on top of the base rate; holiday and overtime extras are taken from the base rate only
+const addOf = e => e.a != null ? +e.a : e.r != null ? 0 : (+S.settings.add || 0);
+const fullOf = e => rateOf(e) + addOf(e);
+const hrateOf = e => { const v = e.hr != null ? +e.hr : (+S.settings.hrate || 0); return v > 0 ? v : rateOf(e) + fullOf(e); };
 // Latvian public holidays (Svētku likums): work on them is paid at least +100% (Darba likums 68. pants)
 const HC = {};
 function holidays(y) {
@@ -365,25 +371,36 @@ function holidays(y) {
   return HC[y] = h;
 }
 const holName = k => holidays(+k.slice(0, 4))[k];
-const otRateOf = e => { const v = e.or != null ? +e.or : (+S.settings.otRate || 0); return v > 0 ? v : rateOf(e) * 2; };
-// month calc: hours past the monthly overtime threshold (in date order) are paid at the overtime rate; red days at the holiday rate
+const otRateOf = e => { const v = e.or != null ? +e.or : (+S.settings.otRate || 0); return v > 0 ? v : rateOf(e) + fullOf(e); };
+// normal working hours of a month: 8 h per weekday, 7 h on the day before a public holiday
+function normHours(y, m) {
+  let h = 0;
+  for (let d = 1, n = new Date(y, m + 1, 0).getDate(); d <= n; d++) {
+    if (new Date(y, m, d).getDay() % 6 === 0 || holName(keyOf(y, m, d))) continue;
+    const t = new Date(y, m, d + 1);
+    h += holName(keyOf(t.getFullYear(), t.getMonth(), t.getDate())) ? 7 : 8;
+  }
+  return h;
+}
+// hours past the monthly norm (in date order) get the overtime extra, red-day hours get the holiday extra; both can apply to one hour
 function month(y = Y, m = M, ov) {
-  const T = +S.settings.otAfter || 0;
-  let hours = 0, extra = 0, ot = 0, hol = 0, days = 0, gross = 0, cum = 0;
+  const T = +S.settings.otAfter || normHours(y, m), mk = mKey(y, m);
+  let hours = 0, ot = 0, hol = 0, days = 0, work = 0, holPay = 0, otPay = 0;
   const n = new Date(y, m + 1, 0).getDate(), per = {};
   for (let d = 1; d <= n; d++) {
     const k = keyOf(y, m, d), e = ov && ov.k === k ? ov.e : S.days[k];
     if (!e || !(+e.h)) continue;
-    const h = +e.h; let pay, o = 0, x = 0;
-    if (holName(k)) { pay = h * hrateOf(e); hol += h; }
-    else if (T > 0) { const reg = Math.max(0, Math.min(h, T - cum)); o = h - reg; pay = reg * rateOf(e) + o * otRateOf(e); ot += o; }
-    else { x = Math.min(+e.x || 0, h); pay = (h + x) * rateOf(e); extra += x; }
-    cum += h; hours += h; days++; pay = r2(pay); gross += pay;
-    per[k] = { pay, ot: o, x };
+    const h = +e.h, o = Math.max(0, Math.min(h, hours + h - T)), full = fullOf(e);
+    const hp = holName(k) ? h * (hrateOf(e) - full) : 0, op = o * (otRateOf(e) - full);
+    if (holName(k)) hol += h;
+    hours += h; ot += o; days++; work += h * full; holPay += hp; otPay += op;
+    per[k] = { pay: r2(h * full + hp + op), ot: o };
   }
-  const bonus = +S.bonus[mKey(y, m)] || 0;
-  gross = r2(gross + bonus);
-  return { hours, extra, ot, hol, days, bonus, gross, n, per, T, t: tax(gross, y) };
+  work = r2(work); holPay = r2(holPay); otPay = r2(otPay);
+  const bonus = +S.bonus[mk] || 0, eggGift = +S.eggGift[mk] || 0, eggBuy = +S.eggBuy[mk] || 0;
+  const gross = r2(work + holPay + otPay + bonus + eggGift), t = tax(gross, y);
+  t.net = r2(t.net - eggGift - eggBuy);
+  return { hours, ot, hol, days, work, holPay, otPay, bonus, eggGift, eggBuy, gross, n, per, T, t };
 }
 
 // count-up animation
@@ -415,7 +432,7 @@ function render(dir) {
     const hn = holName(k);
     const cls = ['c', wd > 4 ? 'we' : '', hn ? 'hol' : '', k === todayKey ? 'today' : '', k === sel ? 'sel' : '', k === fresh ? 'fresh' : ''].join(' ');
     const pd = md.per[k];
-    const h = e ? `<span class="h ${hn || (pd && (pd.ot || pd.x)) ? 'x' : 'w'}">${num(+e.h)} ч</span>` : hn ? '<span class="hn">праздник</span>' : '<span class="h"></span>';
+    const h = e ? `<span class="h ${hn || (pd && pd.ot) ? 'x' : 'w'}">${num(+e.h)} ч</span>` : hn ? '<span class="hn">праздник</span>' : '<span class="h"></span>';
     html += `<button class="${cls}" data-k="${k}"><span class="n">${d}</span>${h}</button>`;
   }
   const g = $('grid');
@@ -423,7 +440,7 @@ function render(dir) {
   if (dir) { g.classList.remove('slide-l', 'slide-r'); void g.offsetWidth; g.classList.add(dir > 0 ? 'slide-l' : 'slide-r'); }
   fresh = null;
   const hl = Object.entries(holidays(Y)).filter(([k]) => +k.slice(5, 7) === M + 1).sort();
-  $('hols').innerHTML = hl.length ? `<div class="hols"><b>Красные дни в ${['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'][M]} (оплата ${+S.settings.hrate > 0 ? eur(+S.settings.hrate) + ' в час' : '×2'})</b>${hl.map(([k, n]) => `<div><span>${+k.slice(8)} ${MONTHS_G[M].slice(0, 3)}</span><span>${n}</span></div>`).join('')}</div>` : '';
+  $('hols').innerHTML = hl.length ? `<div class="hols"><b>Красные дни в ${['январе','феврале','марте','апреле','мае','июне','июле','августе','сентябре','октябре','ноябре','декабре'][M]} (оплата ${eur(hrateOf({})) + ' в час'})</b>${hl.map(([k, n]) => `<div><span>${+k.slice(8)} ${MONTHS_G[M].slice(0, 3)}</span><span>${n}</span></div>`).join('')}</div>` : '';
   renderDay();
   // summary
   const t = md.t;
@@ -435,7 +452,7 @@ function render(dir) {
   const p = md.gross ? t.net / md.gross * 100 : 0;
   $('splitBar').style.width = p + '%';
   $('lgNet').textContent = md.gross ? `на руки ${Math.round(p)}%` : 'на руки';
-  $('lgTax').textContent = md.gross ? `налоги ${100 - Math.round(p)}%` : 'налоги';
+  $('lgTax').textContent = md.gross ? `налоги ${Math.round((t.vsaoi + t.iin) / md.gross * 100)}%` : 'налоги';
   renderTax(md);
 }
 function renderDay() {
@@ -445,30 +462,35 @@ function renderDay() {
   $('dayHead').textContent = `${sd} ${MONTHS_G[sm - 1]}`;
   const hn = holName(sel);
   $('dayHint').textContent = sel === todayKey ? 'сегодня' : WDF[dt.getDay()];
-  $('dayBody').innerHTML = (hn ? `<div class="holb">Праздник: ${hn}. Часы в этот день оплачиваются ${+S.settings.hrate > 0 ? 'по ' + eur(+S.settings.hrate) + ' в час' : '×2'}.</div>` : '') + (e
-    ? (pd => `<button class="ev press" id="evBtn"><span class="bar"></span><span class="t"><b>Отработано ${num(+e.h)} ч</b><span>${hn ? 'праздник · ' : pd.ot ? `из них ${num(pd.ot)} ч сверхурочно · ` : pd.x ? `из них ${num(pd.x)} ч сверхурочно ×2 · ` : ''}нажмите, чтобы изменить</span></span><span class="r">${eur(pd.pay)}</span></button>`)((curMd || month()).per[sel] || { pay: 0, ot: 0, x: 0 })
+  $('dayBody').innerHTML = (hn ? `<div class="holb">Праздник: ${hn}. Часы в этот день оплачиваются ${'по ' + eur(hrateOf(e || {})) + ' в час'}.</div>` : '') + (e
+    ? (pd => `<button class="ev press" id="evBtn"><span class="bar"></span><span class="t"><b>Отработано ${num(+e.h)} ч</b><span>${hn ? 'праздник · ' : pd.ot ? `из них ${num(pd.ot)} ч сверхурочно · ` : ''}нажмите, чтобы изменить</span></span><span class="r">${eur(pd.pay)}</span></button>`)((curMd || month()).per[sel] || { pay: 0, ot: 0 })
     : `<button class="add press" id="addBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Записать часы</button>`);
 }
 function renderTax(md) {
   const t = md.t, G = md.gross || 1, C = 301.6;
   $('tTitle').textContent = `${MONTHS[M]} ${Y}`;
+  $('normNow').textContent = normHours(now.getFullYear(), now.getMonth());
   $('tYear').textContent = Y; $('tNm').textContent = autoNm(Y);
-  if (document.activeElement !== $('bonus')) $('bonus').value = S.bonus[mKey(Y, M)] || '';
+  EXTRA.forEach(f => { if (document.activeElement !== $(f)) $(f).value = S[f][mKey(Y, M)] || ''; });
   const a = md.gross ? t.net / G * C : 0, b = md.gross ? t.vsaoi / G * C : 0, c = md.gross ? t.iin / G * C : 0;
   $('dNet').setAttribute('stroke-dasharray', `${a} ${C}`);
   $('dVs').setAttribute('stroke-dasharray', `0 ${a} ${b} ${C}`);
   $('dIin').setAttribute('stroke-dasharray', `0 ${a + b} ${c} ${C}`);
   $('lNet').textContent = eur(t.net); $('lVs').textContent = eur(t.vsaoi); $('lIin').textContent = eur(t.iin);
+  const row = (n, v, always) => v || always ? `<div class="li"><span>${n}</span><span class="v">${eur(v)}</span></div>` : '';
+  const minus = (n, v) => v ? `<div class="li"><span>${n}</span><span class="v red">− ${eur(v)}</span></div>` : '';
   $('tSteps').innerHTML = `
-    <div class="li"><span>Отработано</span><span class="v">${num(md.hours)} ч</span></div>
-    ${md.hol ? `<div class="li"><span>Из них в красные дни</span><span class="v">${num(md.hol)} ч</span></div>` : ''}
-    ${md.ot ? `<div class="li"><span>Сверхурочно (после ${num(md.T)} ч)</span><span class="v">${num(md.ot)} ч</span></div>` : ''}
-    ${md.extra ? `<div class="li"><span>Из них сверхурочно ×2</span><span class="v">${num(md.extra)} ч</span></div>` : ''}
-    ${md.bonus ? `<div class="li"><span>Премия</span><span class="v">${eur(md.bonus)}</span></div>` : ''}
+    ${row(`Часы: ${num(md.hours)} ч`, md.work, 1)}
+    ${row(`Доплата за красные дни: ${num(md.hol)} ч`, md.holPay)}
+    ${row(`Доплата за сверхурочные: ${num(md.ot)} ч (норма ${num(md.T)} ч)`, md.otPay)}
+    ${row('KPI, премия', md.bonus)}
+    ${row('Яйца от фирмы', md.eggGift)}
     <div class="li"><span><b>1.</b> Заработано «грязными»</span><span class="v">${eur(md.gross)}</span></div>
     <div class="li"><span><b>2.</b> Соцналог ${num(t.eRate * 100)}%</span><span class="v red">− ${eur(t.vsaoi)}</span></div>
     <div class="li"><span><b>3.</b> Без налога (минимум, льготы)</span><span class="v">${S.settings.book ? eur(t.relief) : 'нет книжки'}</span></div>
     <div class="li"><span><b>4.</b> Подоходный 25,5% с ${eur(t.base)}</span><span class="v red">− ${eur(t.iin)}</span></div>
+    ${minus('Яйца от фирмы (получены не деньгами)', md.eggGift)}
+    ${minus('Купленные яйца', md.eggBuy)}
     <div class="li tot"><span>На руки «чистыми»</span><span class="v">${eur(t.net)}</span></div>`;
 }
 function renderHist() {
@@ -534,20 +556,18 @@ $('chips').addEventListener('click', e => { const b = e.target.closest('button')
 $('minus').addEventListener('click', () => setH(parse($('hrs').value) - 0.5));
 $('plusH').addEventListener('click', () => setH(parse($('hrs').value) + 0.5));
 $('hrs').addEventListener('input', () => { markChips(); preview(); });
-$('xhrs').addEventListener('input', preview);
 function preview() {
-  const h = Math.min(24, Math.max(0, parse($('hrs').value))), x = Math.min(h, Math.max(0, parse($('xhrs').value)));
+  const h = Math.min(24, Math.max(0, parse($('hrs').value)));
   const o = S.days[sel], [sy, sm] = sel.split('-').map(Number);
-  const pd = h ? month(sy, sm - 1, { k: sel, e: Object.assign({}, o || {}, { h, x }) }).per[sel] : null;
+  const pd = h ? month(sy, sm - 1, { k: sel, e: Object.assign({}, o || {}, { h }) }).per[sel] : null;
   $('dMoney').innerHTML = pd ? `За этот день «грязными»: <b>${eur(pd.pay)}</b>${pd.ot ? `<br>из них ${num(pd.ot)} ч сверхурочно` : ''}` : 'Выберите количество часов';
 }
 function openDay(k) {
   const [y, m, d] = k.split('-').map(Number), e = S.days[k];
   $('dTitle').innerHTML = `${d} ${MONTHS_G[m - 1]}<span>${WDF[new Date(y, m - 1, d).getDay()]}</span>`;
   $('hrs').value = e ? e.h : '';
-  $('xhrs').value = e && +e.x ? e.x : '';
   $('dDelGroup').style.display = e ? '' : 'none';
-  const hn = holName(k); $('sHol').style.display = hn ? '' : 'none'; $('sHol').textContent = hn ? `Праздник: ${hn}. Все часы ${+S.settings.hrate > 0 ? 'по ' + eur(+S.settings.hrate) + ' в час' : '×2'}.` : ''; $('xWrap').style.display = hn || +S.settings.otAfter > 0 ? 'none' : '';
+  const hn = holName(k); $('sHol').style.display = hn ? '' : 'none'; $('sHol').textContent = hn ? `Праздник: ${hn}. Все часы ${'по ' + eur(hrateOf(e || {})) + ' в час'}.` : '';
   markChips(); preview();
   $('sheet').classList.add('on');
 }
@@ -556,28 +576,36 @@ $('dCancel').addEventListener('click', closeDay);
 $('sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeDay(); });
 $('dDel').addEventListener('click', () => { delete S.days[sel]; save(); closeDay(); render(); toast('Запись удалена'); });
 $('dSave').addEventListener('click', () => {
-  const h = Math.min(24, Math.max(0, parse($('hrs').value))), x = Math.min(h, Math.max(0, parse($('xhrs').value)));
-  if (h > 0) { const o = S.days[sel]; S.days[sel] = Object.assign({ h, r: o && o.r != null ? o.r : (+S.settings.rate || 0), hr: o && o.hr != null ? o.hr : (+S.settings.hrate || 0), or: o && o.or != null ? o.or : (+S.settings.otRate || 0) }, x ? { x } : {}); fresh = sel; }
+  const h = Math.min(24, Math.max(0, parse($('hrs').value)));
+  if (h > 0) { const o = S.days[sel]; S.days[sel] = ({ h, a: addOf(o || {}), r: o && o.r != null ? o.r : (+S.settings.rate || 0), hr: o && o.hr != null ? o.hr : (+S.settings.hrate || 0), or: o && o.or != null ? o.or : (+S.settings.otRate || 0) }); fresh = sel; }
   else delete S.days[sel];
   save(); closeDay(); render(); toast(h > 0 ? `Сохранено: ${num(h)} ч` : 'Запись удалена');
 });
 
 // settings
-const F = ['rate', 'hrate', 'otAfter', 'otRate', 'book', 'deps', 'status', 'dis', 'nm'];
-const fill = () => F.forEach(id => { const el = $(id), v = S.settings[id]; if (el.type === 'checkbox') el.checked = !!v; else el.value = (['hrate', 'otAfter', 'otRate'].includes(id) && !+v) || (id === 'nm' && (v == null || +v === 550)) ? '' : v; });
+const F = ['rate', 'add', 'hrate', 'otAfter', 'otRate', 'book', 'deps', 'status', 'dis', 'nm'];
+const SNAP = { rate: 'r', add: 'a', hrate: 'hr', otRate: 'or' };
+const fill = () => F.forEach(id => { const el = $(id), v = S.settings[id]; if (el.type === 'checkbox') el.checked = !!v; else el.value = (['add', 'hrate', 'otAfter', 'otRate'].includes(id) && !+v) || (id === 'nm' && (v == null || +v === 550)) ? '' : v; });
 fill();
 F.forEach(id => $(id).addEventListener('change', () => {
   const el = $(id);
   S.settings[id] = el.type === 'checkbox' ? el.checked : id === 'status' ? el.value : id === 'nm' && el.value === '' ? null : parse(el.value);
-  if (['rate', 'hrate', 'otRate'].includes(id)) { const from = keyOf(now.getFullYear(), now.getMonth(), 1), f = { rate: 'r', hrate: 'hr', otRate: 'or' }[id]; Object.keys(S.days).forEach(k => { if (k >= from) S.days[k][f] = S.settings[id]; }); }
+  if (SNAP[id]) { const from = keyOf(now.getFullYear(), now.getMonth(), 1), f = SNAP[id]; Object.keys(S.days).forEach(k => { if (k >= from) S.days[k][f] = S.settings[id]; }); }
   save(); render(); toast('Сохранено');
 }));
 
-$('bonus').addEventListener('change', () => {
-  const v = Math.max(0, parse($('bonus').value)), k = mKey(Y, M);
-  if (v) S.bonus[k] = v; else delete S.bonus[k];
-  save(); render(); toast(v ? 'Премия сохранена' : 'Премия убрана');
+$('recalc').addEventListener('click', () => {
+  const b = $('recalc');
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Точно? Нажмите ещё раз'; setTimeout(() => { delete b.dataset.sure; b.textContent = 'Пересчитать по этим ставкам'; }, 4000); return; }
+  Object.values(S.days).forEach(e => Object.keys(SNAP).forEach(id => { e[SNAP[id]] = +S.settings[id] || 0; }));
+  save(); render(); toast('Пересчитано');
 });
+
+EXTRA.forEach(f => $(f).addEventListener('change', () => {
+  const v = Math.max(0, parse($(f).value)), k = mKey(Y, M);
+  if (v) S[f][k] = v; else delete S[f][k];
+  save(); render(); toast('Сохранено');
+}));
 
 // backup
 $('copyBtn').addEventListener('click', async () => {
@@ -589,7 +617,7 @@ $('restoreBtn').addEventListener('click', () => {
   try {
     const o = JSON.parse($('backup').value.trim());
     if (!o || typeof o.days !== 'object') throw 0;
-    S.settings = Object.assign(S.settings, o.settings || {}); S.days = Object.assign(S.days, o.days); S.bonus = Object.assign(S.bonus, o.bonus || {});
+    S.settings = Object.assign(S.settings, o.settings || {}); S.days = Object.assign(S.days, o.days); ['bonus', 'eggGift', 'eggBuy'].forEach(f => Object.assign(S[f], o[f] || {}));
     save(); fill(); render(); toast('Записи восстановлены');
   } catch (e) { toast('Это не похоже на копию'); }
 });
